@@ -1,7 +1,7 @@
 const scope = self.registration.scope;
 const prefix = `life-tracker:${scope}:`;
 // Publish changes to the shell and its modules under a new release path.
-const release = '11';
+const release = '12';
 const cacheName = `${prefix}${release}`;
 const indexUrl = new URL('./index.html', scope).href;
 const releasePath = `./release-${release}/`;
