@@ -4,13 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#140f1c">
-    <meta name="life-tracker-release" content="9">
+    <meta name="life-tracker-release" content="10">
     <meta name="description" content="Life Tracker — личный список дел на каждый день">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./assets/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="./assets/icon-180.png">
-    <link rel="stylesheet" href="./release-9/styles.css">
-    <script src="./release-9/app.js" type="module"></script>
+    <link rel="stylesheet" href="./release-10/styles.css">
+    <script src="./release-10/app.js" type="module"></script>
     <title>Life Tracker</title>
   </head>
   <body>
@@ -80,9 +80,64 @@
           </section>
         </section>
 
-        <section id="day-review-screen" aria-labelledby="day-review-title" hidden>
-          <h1 class="visually-hidden" id="day-review-title" tabindex="-1">Итог дня</h1>
-          <a class="button button-quiet" href="#home">На главную</a>
+        <section class="day-review" id="day-review-screen" aria-labelledby="day-review-title" hidden>
+          <div class="review-nav">
+            <a class="button review-back" href="#home">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+              На главную
+            </a>
+            <a class="button review-statistics-link" href="#day-review-stats">Статистика</a>
+          </div>
+          <h1 id="day-review-title" tabindex="-1">Итог дня</h1>
+          <div class="review-date-bar">
+            <button class="button review-date-step" id="review-previous-day" type="button" aria-label="Предыдущий день">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+            </button>
+            <div class="review-date-center">
+              <time id="review-day" aria-live="polite"></time>
+              <button class="button review-today" id="review-today" type="button" hidden>К сегодняшнему дню</button>
+            </div>
+            <button class="button review-date-step" id="review-next-day" type="button" aria-label="Следующий день" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+          <p class="review-progress-status" id="review-progress-status" role="status"></p>
+          <div class="review-progress" id="review-progress" aria-hidden="true"></div>
+          <p class="storage-error" id="review-storage-error" role="status" hidden>Браузер не сохранил изменения. Проверьте доступ к локальному хранилищу.</p>
+          <p class="review-no-goals" id="review-no-goals" hidden>На эту дату нет активных целей.</p>
+          <div class="review-goals" id="review-goals"></div>
+        </section>
+
+        <section class="day-review review-statistics" id="review-statistics-screen" aria-labelledby="review-statistics-title" hidden>
+          <a class="button review-back" href="#day-review">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+            Итог дня
+          </a>
+          <h1 id="review-statistics-title" tabindex="-1">Статистика</h1>
+          <div class="stats-views" role="group" aria-label="Период статистики">
+            <button class="button" type="button" data-view="month" aria-pressed="true">Месяц</button>
+            <button class="button" type="button" data-view="week" aria-pressed="false">Неделя</button>
+            <button class="button" type="button" data-view="day" aria-pressed="false">День</button>
+          </div>
+          <label class="stats-filter">
+            <input id="stats-current-goals" type="checkbox">
+            Только текущие цели
+          </label>
+          <div class="stats-period">
+            <button class="button stats-previous" type="button" aria-label="Предыдущий месяц">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+            </button>
+            <h2 id="stats-period-title" tabindex="-1"></h2>
+            <button class="button stats-next" type="button" aria-label="Следующий месяц">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div class="stats-total" role="status" aria-atomic="true">
+            <strong id="stats-total-points"></strong>
+            <span id="stats-total-caption"></span>
+          </div>
+          <div id="stats-detail"></div>
+          <ul class="stats-legend" id="stats-legend" aria-label="Обозначения" role="list"></ul>
         </section>
 
         <section class="settings" id="settings-screen" aria-labelledby="settings-title" hidden>
@@ -90,7 +145,7 @@
           <h1 id="settings-title" tabindex="-1">Настройки</h1>
           <section class="backup-panel" aria-labelledby="backup-title">
             <h2 id="backup-title">Резервная копия</h2>
-            <p>Файл сохраняет дела, их порядок, расписания и отметки. Его можно открыть в Life Tracker на другом устройстве или по другому адресу.</p>
+            <p>Файл сохраняет дела, их порядок, расписания и отметки, включая итоги дня. Его можно открыть в Life Tracker на другом устройстве или по другому адресу.</p>
             <div class="backup-actions">
               <button class="button button-primary" id="download-backup" type="button">Скачать резервную копию</button>
               <button class="button button-quiet" id="choose-backup" type="button">Восстановить из файла</button>
@@ -106,7 +161,7 @@
       <form id="restore-form" method="dialog">
         <div class="restore-copy">
           <h2 id="restore-title">Восстановить данные?</h2>
-          <p id="restore-description">Текущие дела, расписания и отметки будут заменены данными из файла.</p>
+          <p id="restore-description">Текущие дела, расписания, отметки и итоги дня будут заменены данными из файла.</p>
           <p class="restore-filename" id="restore-filename"></p>
         </div>
         <div class="editor-actions">

@@ -1,13 +1,14 @@
 const scope = self.registration.scope;
 const prefix = `life-tracker:${scope}:`;
 // Publish changes to the shell and its modules under a new release path.
-const release = '9';
+const release = '10';
 const cacheName = `${prefix}${release}`;
 const indexUrl = new URL('./index.html', scope).href;
 const releasePath = `./release-${release}/`;
 const paths = [
   './app.js',
-  ...['styles.css', 'app.js', 'schedule.js', 'backup.js', 'reorder.js'].map((path) => releasePath + path),
+  ...['styles.css', 'app.js', 'schedule.js', 'backup.js', 'reorder.js',
+    'day-review.js', 'review-goals.js', 'review-stats.js', 'review-tracking.js'].map((path) => releasePath + path),
   './manifest.webmanifest', './assets/miami-dusk.webp', './assets/icon-180.png',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png',
 ];
